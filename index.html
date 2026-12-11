@@ -85,7 +85,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 20px;
+      gap: 32px; /* mais espaço entre os botões */
       width: 100%;
     }
 
@@ -130,11 +130,84 @@
       flex-shrink: 0;
     }
 
+    /* Modal fofo */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 245, 247, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal {
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 32px 28px;
+      max-width: 340px;
+      width: 88%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(255, 140, 160, 0.22);
+      border: 1.5px solid #ffe0e8;
+      transform: scale(0.88) translateY(16px);
+      transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal img {
+      width: 160px;
+      height: auto;
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+
+    .modal p {
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #5c3d4a;
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .modal-close {
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 12px 28px;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #ff9aab, #ff7a92);
+      color: #fff;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(255, 122, 146, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .modal-close:hover {
+      transform: scale(1.06);
+      box-shadow: 0 6px 18px rgba(255, 122, 146, 0.45);
+    }
+
     @media (max-width: 480px) {
       h1 { font-size: 1.35rem; }
       .hello-kitty { width: 78px; }
       button { padding: 12px 24px; font-size: 1rem; }
       .aviso { font-size: 0.78rem; }
+      .botoes { gap: 28px; }
     }
   </style>
 </head>
@@ -170,23 +243,30 @@
     </div>
   </div>
 
+  <!-- Modal com gif -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExN3F0eXo0d2Z0eXo0d2Z0eXo0d2Z0eXo0d2Z0eXo0d2Z0eXo0/l0MYt5jPR6QX5pnqM/giphy.gif" alt="Animal dançando" onerror="this.src='https://media.tenor.com/images/8b8b8b8b8b8b8b8b/tenor.gif'">
+      <p>Fechou! Vou te chamar agora então 🔥</p>
+      <button class="modal-close" id="modalClose">Ok 💕</button>
+    </div>
+  </div>
+
   <script>
     // ============================================
     //  COLE A URL DO SEU WEBHOOK AQUI EM BAIXO
     // ============================================
     const URL_WEBHOOK_DISCORD = "https://discord.com/api/webhooks/1580999186600562848/96-MHu8YuA6wLBtHX9F-lgeUoTMgWBkri69Zajhg0J4KaR28S-uD0QSYjF_d7VWB351B";
 
-    // Tempo de entrada na página
     const tempoEntrada = Date.now();
-
-    // Contador de tentativas no botão "Não"
     let tentativasNao = 0;
 
     const btnNao = document.getElementById('btn-nao');
     const btnSim = document.getElementById('btn-sim');
     const botoes = document.querySelector('.botoes');
+    const modal = document.getElementById('modal');
+    const modalClose = document.getElementById('modalClose');
 
-    // Centraliza os botões e transforma o "Não" em fixed
     function alinharBotaoNao() {
       btnNao.style.position = 'static';
       btnNao.style.left = '';
@@ -211,7 +291,6 @@
     window.addEventListener('load', alinharBotaoNao);
     window.addEventListener('resize', alinharBotaoNao);
 
-    // Função que faz o botão "Não" fugir + conta tentativas
     function foge() {
       tentativasNao++;
 
@@ -227,7 +306,6 @@
       btnNao.style.top = novoY + 'px';
     }
 
-    // Formata o tempo em minutos e segundos
     function formatarTempo(segundos) {
       const min = Math.floor(segundos / 60);
       const seg = segundos % 60;
@@ -237,15 +315,13 @@
       return `${seg}s`;
     }
 
-    // Função do botão "Sim"
     function aceitou() {
       const tempoTotalSegundos = Math.floor((Date.now() - tempoEntrada) / 1000);
       const tempoFormatado = formatarTempo(tempoTotalSegundos);
 
-      // Alert pra ela
-      alert("Fechou! Vou te chamar agora então 🔥");
+      // Abre o modal fofo
+      modal.classList.add('active');
 
-      // Mensagem pro Discord
       const mensagem = 
 `🚨 **NOVA INTERAÇÃO NO SITE!** 🚨
 ✨ **Resultado:** Clicou no SIM! 
@@ -253,7 +329,6 @@
 ❌ **Tentativas de clicar no NÃO:** ${tentativasNao} vezes
 Ela aceitou jogar agora!`;
 
-      // Envia pro Webhook
       fetch(URL_WEBHOOK_DISCORD, {
         method: "POST",
         headers: {
@@ -262,12 +337,9 @@ Ela aceitou jogar agora!`;
         body: JSON.stringify({
           content: mensagem
         })
-      }).catch(() => {
-        // silencioso caso dê erro
-      });
+      }).catch(() => {});
     }
 
-    // Eventos do botão "Não"
     btnNao.addEventListener('mouseover', foge);
 
     btnNao.addEventListener('click', (e) => {
@@ -281,8 +353,17 @@ Ela aceitou jogar agora!`;
       foge();
     }, { passive: false });
 
-    // Evento do botão "Sim"
     btnSim.addEventListener('click', aceitou);
+
+    modalClose.addEventListener('click', () => {
+      modal.classList.remove('active');
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.remove('active');
+      }
+    });
   </script>
 </body>
 </html>
