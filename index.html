@@ -85,7 +85,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 32px; /* mais espaço entre os botões */
+      gap: 36px;
       width: 100%;
     }
 
@@ -130,7 +130,6 @@
       flex-shrink: 0;
     }
 
-    /* Modal fofo */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -153,9 +152,9 @@
     .modal {
       background: #ffffff;
       border-radius: 28px;
-      padding: 32px 28px;
-      max-width: 340px;
-      width: 88%;
+      padding: 28px 24px 32px;
+      max-width: 360px;
+      width: 90%;
       text-align: center;
       box-shadow: 0 20px 50px rgba(255, 140, 160, 0.22);
       border: 1.5px solid #ffe0e8;
@@ -168,10 +167,14 @@
     }
 
     .modal img {
-      width: 160px;
+      width: 100%;
+      max-width: 280px;
       height: auto;
-      border-radius: 16px;
-      margin-bottom: 16px;
+      border-radius: 18px;
+      margin-bottom: 18px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
     }
 
     .modal p {
@@ -180,7 +183,7 @@
       font-weight: 600;
       color: #5c3d4a;
       line-height: 1.5;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .modal-close {
@@ -205,9 +208,10 @@
     @media (max-width: 480px) {
       h1 { font-size: 1.35rem; }
       .hello-kitty { width: 78px; }
-      button { padding: 12px 24px; font-size: 1rem; }
+      button { padding: 12px 26px; font-size: 1rem; }
       .aviso { font-size: 0.78rem; }
-      .botoes { gap: 28px; }
+      .botoes { gap: 30px; }
+      .modal img { max-width: 240px; }
     }
   </style>
 </head>
@@ -243,11 +247,10 @@
     </div>
   </div>
 
-  <!-- Modal com gif -->
   <div class="modal-overlay" id="modal">
     <div class="modal">
-      <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExN3F0eXo0d2Z0eXo0d2Z0eXo0d2Z0eXo0d2Z0eXo0d2Z0eXo0/l0MYt5jPR6QX5pnqM/giphy.gif" alt="Animal dançando" onerror="this.src='https://media.tenor.com/images/8b8b8b8b8b8b8b8b/tenor.gif'">
-      <p>Fechou! Vou te chamar agora então 🔥</p>
+      <img src="https://media.giphy.com/media/nj7r8VqfQcZWBWvdm1/giphy.gif" alt="Gif">
+      <p>então entra no jogo ai 😛</p>
       <button class="modal-close" id="modalClose">Ok 💕</button>
     </div>
   </div>
@@ -268,28 +271,45 @@
     const modalClose = document.getElementById('modalClose');
 
     function alinharBotaoNao() {
+      // Volta pro fluxo normal pra medir a posição correta
       btnNao.style.position = 'static';
       btnNao.style.left = '';
       btnNao.style.top = '';
 
+      // Força o navegador recalcular o layout
       const rect = btnNao.getBoundingClientRect();
+      const w = btnNao.offsetWidth;
+      const h = btnNao.offsetHeight;
 
+      // Cria o spacer e coloca ELE NO LUGAR do botão Não (antes dele)
       let spacer = document.getElementById('nao-spacer');
       if (!spacer) {
         spacer = document.createElement('div');
         spacer.id = 'nao-spacer';
-        botoes.appendChild(spacer);
+        spacer.style.flexShrink = '0';
+        btnNao.parentNode.insertBefore(spacer, btnNao); // ← aqui é o segredo
       }
-      spacer.style.width = btnNao.offsetWidth + 'px';
-      spacer.style.height = btnNao.offsetHeight + 'px';
+      spacer.style.width = w + 'px';
+      spacer.style.height = h + 'px';
 
+      // Agora o Não vira fixed na posição que ele já estava
       btnNao.style.position = 'fixed';
       btnNao.style.left = rect.left + 'px';
       btnNao.style.top = rect.top + 'px';
     }
 
-    window.addEventListener('load', alinharBotaoNao);
+    // Roda depois que a página carregar de verdade
+    window.addEventListener('load', () => {
+      alinharBotaoNao();
+      // Reforço pra mobile (às vezes o layout demora um pouco)
+      setTimeout(alinharBotaoNao, 100);
+      setTimeout(alinharBotaoNao, 300);
+    });
+
     window.addEventListener('resize', alinharBotaoNao);
+    window.addEventListener('orientationchange', () => {
+      setTimeout(alinharBotaoNao, 150);
+    });
 
     function foge() {
       tentativasNao++;
@@ -319,14 +339,15 @@
       const tempoTotalSegundos = Math.floor((Date.now() - tempoEntrada) / 1000);
       const tempoFormatado = formatarTempo(tempoTotalSegundos);
 
-      // Abre o modal fofo
       modal.classList.add('active');
 
       const mensagem = 
 `🚨 **NOVA INTERAÇÃO NO SITE!** 🚨
-✨ **Resultado:** Clicou no SIM! 
+────────────────────────
+✨ **Resultado:** Clicou no SIM!
 ⏱️ **Tempo gasto no site:** ${tempoFormatado}
 ❌ **Tentativas de clicar no NÃO:** ${tentativasNao} vezes
+────────────────────────
 Ela aceitou jogar agora!`;
 
       fetch(URL_WEBHOOK_DISCORD, {
