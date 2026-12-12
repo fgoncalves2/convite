@@ -85,7 +85,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      gap: 36px;
+      gap: 24px;
       width: 100%;
     }
 
@@ -210,7 +210,7 @@
       .hello-kitty { width: 78px; }
       button { padding: 12px 26px; font-size: 1rem; }
       .aviso { font-size: 0.78rem; }
-      .botoes { gap: 30px; }
+      .botoes { gap: 18px; } /* mais perto no celular */
       .modal img { max-width: 240px; }
     }
   </style>
@@ -271,39 +271,38 @@
     const modalClose = document.getElementById('modalClose');
 
     function alinharBotaoNao() {
-      // Volta pro fluxo normal pra medir a posição correta
+      // 1. Garante que o Não está no fluxo normal
       btnNao.style.position = 'static';
       btnNao.style.left = '';
       btnNao.style.top = '';
 
-      // Força o navegador recalcular o layout
+      // 2. Remove o spacer antigo (se existir) pra medir limpo
+      let spacer = document.getElementById('nao-spacer');
+      if (spacer) spacer.remove();
+
+      // 3. Mede a posição REAL (só Sim + Não com o gap certo)
       const rect = btnNao.getBoundingClientRect();
       const w = btnNao.offsetWidth;
       const h = btnNao.offsetHeight;
 
-      // Cria o spacer e coloca ELE NO LUGAR do botão Não (antes dele)
-      let spacer = document.getElementById('nao-spacer');
-      if (!spacer) {
-        spacer = document.createElement('div');
-        spacer.id = 'nao-spacer';
-        spacer.style.flexShrink = '0';
-        btnNao.parentNode.insertBefore(spacer, btnNao); // ← aqui é o segredo
-      }
+      // 4. Cria o spacer e coloca no lugar do Não
+      spacer = document.createElement('div');
+      spacer.id = 'nao-spacer';
+      spacer.style.flexShrink = '0';
       spacer.style.width = w + 'px';
       spacer.style.height = h + 'px';
+      btnNao.parentNode.insertBefore(spacer, btnNao);
 
-      // Agora o Não vira fixed na posição que ele já estava
+      // 5. Agora o Não vira fixed na posição que a gente mediu
       btnNao.style.position = 'fixed';
       btnNao.style.left = rect.left + 'px';
       btnNao.style.top = rect.top + 'px';
     }
 
-    // Roda depois que a página carregar de verdade
     window.addEventListener('load', () => {
       alinharBotaoNao();
-      // Reforço pra mobile (às vezes o layout demora um pouco)
-      setTimeout(alinharBotaoNao, 100);
-      setTimeout(alinharBotaoNao, 300);
+      setTimeout(alinharBotaoNao, 80);
+      setTimeout(alinharBotaoNao, 250);
     });
 
     window.addEventListener('resize', alinharBotaoNao);
